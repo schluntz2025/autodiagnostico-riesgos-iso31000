@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autodiagnóstico Binario de Madurez en Gestión de Riesgos — ISO 31000</title>
+  <style>
+    :root {
+      --primary: #0f3d5e;
+      --primary-light: #1a5c8a;
+      --accent: #0d9488;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --ok: #16a34a;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #fff;
+      padding: 1.5rem 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 {
+      margin: 0 0 0.25rem 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    header p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 0.95rem;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 1.5rem auto;
+      padding: 0 1rem 3rem;
+    }
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 2px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 0.75rem 1.25rem;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { color: var(--primary); }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--accent);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .btn {
+      padding: 0.55rem 0.95rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-light); }
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-accent:hover { opacity: 0.92; }
+    .btn-danger { color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover { background: #fef2f2; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .meta-grid label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+    .meta-grid input {
+      width: 100%;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    .dim-header {
+      background: #eef4f8;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 1.25rem 0 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .q-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.65rem;
+      background: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    @media (max-width: 760px) {
+      .q-card { flex-direction: column; align-items: flex-start; }
+    }
+    .q-left { flex: 1; }
+    .q-code {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary-light);
+      text-transform: uppercase;
+      margin-bottom: 0.15rem;
+    }
+    .q-text {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+    .q-ev {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+    .bin-toggle {
+      display: flex;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+    .bin-btn {
+      padding: 0.42rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .bin-btn.active-yes {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .bin-btn.active-no {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .badge.n1 { background: #fee2e2; color: #991b1b; }
+    .badge.n2 { background: #ffedd5; color: #9a3412; }
+    .badge.n3 { background: #fef3c7; color: #92400e; }
+    .badge.n4 { background: #dcfce7; color: #166534; }
+    .badge.n5 { background: #ccfbf1; color: #115e59; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .kpi {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      text-align: center;
+    }
+    .kpi .val { font-size: 1.8rem; font-weight: 800; color: var(--primary); }
+    .kpi .sub { font-size: 0.85rem; font-weight: 700; color: var(--accent); margin-top: 0.15rem; }
+    .kpi .lbl { font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-top: 0.25rem; }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+    @media (max-width: 900px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+    .radar-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0.5rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      padding: 0.55rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      background: #f8fafc;
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .gap-bar-bg {
+      width: 100%;
+      background: #e2e8f0;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .gap-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+    }
+    .print-only { display: none; }
+    @media print {
+      body { background: #fff; }
+      header { background: var(--primary) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .tabs, .no-print { display: none !important; }
+      .tab-panel { display: block !important; }
+      #tab-eval, #tab-guide { display: none !important; }
+      #tab-results { display: block !important; }
+      .print-only { display: block; }
+      .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Autodiagnóstico Binario de Madurez en Riesgos (ISO 31000)</h1>
+    <p>Evaluación binaria (Sí / No) de 36 preguntas en 6 dimensiones · Cálculo automático de nivel (1 a 5), brechas y reporte PDF</p>
+  </header>
+
+  <div class="container">
+    <div class="tabs no-print">
+      <button class="tab-btn active" onclick="switchTab('eval', this)">1. Cuestionario Binario (36 Preguntas)</button>
+      <button class="tab-btn" onclick="switchTab('results', this)">2. Nivel, Brechas y PDF</button>
+      <button class="tab-btn" onclick="switchTab('guide', this)">3. Metodología y Brechas</button>
+    </div>
+
+    <!-- PESTAÑA 1: EVALUACIÓN BINARIA -->
+    <section id="tab-eval" class="tab-panel active">
+      <div class="card">
+        <div class="meta-grid">
+          <div>
+            <label for="orgName">Organización / Área</label>
+            <input type="text" id="orgName" placeholder="Ej.: Dirección de Operaciones / PMO" oninput="saveMeta()" />
+          </div>
+          <div>
+            <label for="evalDate">Fecha de evaluación</label>
+            <input type="date" id="evalDate" oninput="saveMeta()" />
+          </div>
+          <div>
+            <label for="evalOwner">Evaluador / Responsable</label>
+            <input type="text" id="evalOwner" placeholder="Nombre y rol" oninput="saveMeta()" />
+          </div>
+          <div>
+            <label for="targetLevel">Nivel objetivo de madurez (1 a 5)</label>
+            <input type="number" id="targetLevel" min="1" max="5" step="0.5" value="4" oninput="saveMeta(); renderResults();" />
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar no-print">
+        <div style="font-size:0.88rem;color:var(--muted);">
+          Responda cada pregunta con <strong>Sí</strong> o <strong>No</strong>. Cada dimension calcula automáticamente su <strong>% de cumplimiento</strong>, <strong>Nivel (1 a 5)</strong> y <strong>brechas</strong>.
+        </div>
+        <div class="btn-group">
+          <button class="btn" onclick="document.getElementById('jsonImport').click()">Importar JSON</button>
+          <input type="file" id="jsonImport" accept=".json" style="display:none" onchange="importJSON(event)" />
+          <button class="btn btn-danger" onclick="resetAll()">Reiniciar</button>
+          <button class="btn btn-primary" onclick="switchTab('results', document.querySelectorAll('.tab-btn')[1])">Ver Resultados y PDF →</button>
+        </div>
+      </div>
+
+      <div id="questionsContainer"></div>
+    </section>
+
+    <!-- PESTAÑA 2: RESULTADOS Y PDF -->
+    <section id="tab-results" class="tab-panel">
+      <div class="card print-only">
+        <h2 style="margin:0 0 0.4rem;color:var(--primary);">Informe de Madurez y Brechas en Gestión de Riesgos — ISO 31000</h2>
+        <div id="printMeta" style="font-size:0.88rem;color:#334155;"></div>
+      </div>
+
+      <div class="toolbar no-print">
+        <h2 style="margin:0;font-size:1.2rem;color:var(--primary);">Diagnóstico de Madurez, Brechas y Exportación PDF</h2>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="exportPDF()">Descargar / Imprimir PDF</button>
+          <button class="btn btn-accent" onclick="exportCSV()">Exportar CSV (Brechas)</button>
+          <button class="btn" onclick="exportJSON()">Exportar JSON</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="val" id="kpiLevel">1.0</div>
+          <div class="sub" id="kpiStage">Nivel 1 · Inicial</div>
+          <div class="lbl">Nivel de Madurez (1–5)</div>
+        </div>
+        <div class="kpi">
+          <div class="val" id="kpiPct">0%</div>
+          <div class="sub" id="kpiYesCount">0 / 36 respuestas Sí</div>
+          <div class="lbl">Cumplimiento Binario</div>
+        </div>
+        <div class="kpi">
+          <div class="val" id="kpiGap">3.0</div>
+          <div class="sub" id="kpiTargetLbl">Objetivo: 4.0</div>
+          <div class="lbl">Brecha de Nivel vs. Objetivo</div>
+        </div>
+        <div class="kpi">
+          <div class="val" id="kpiNoCount">36</div>
+          <div class="sub" id="kpiCtrlPct">Controles: 0%</div>
+          <div class="lbl">Brechas Abiertas (No)</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <h3 style="margin-top:0;font-size:1rem;color:var(--primary);">Radar de Madurez por Dimensión (Nivel 1–5)</h3>
+          <div class="radar-wrap">
+            <svg id="radarSvg" width="420" height="360" viewBox="0 0 420 360" aria-label="Gráfico radar de madurez"></svg>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;font-size:1rem;color:var(--primary);">Resumen por Dimensión y Brechas</h3>
+          <table id="dimTable">
+            <thead>
+              <tr>
+                <th>Dimensión</th>
+                <th>% Sí</th>
+                <th>Nivel</th>
+                <th>Brecha</th>
+                <th>Avance</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;font-size:1rem;color:var(--primary);">Brechas Identificadas (Preguntas Respondidas con "No" o Sin Responder)</h3>
+        <table id="gapTable">
+          <thead>
+            <tr>
+              <th>Cód.</th>
+              <th>Dimensión</th>
+              <th>Pregunta / Requisito de Validación</th>
+              <th>Estado</th>
+              <th>Evidencia Esperada</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: METODOLOGÍA -->
+    <section id="tab-guide" class="tab-panel">
+      <div class="card">
+        <h2 style="margin-top:0;color:var(--primary);">Cómo Funciona el Cálculo Binario y de Brechas</h2>
+        <p>Al igual que en los autodiagnósticos de madurez ESG, cada pregunta valida un requisito concreto de forma binaria (<strong>Sí = 1</strong> / <strong>No = 0</strong>). El porcentaje de respuestas afirmativas de cada dimensión se convierte en un nivel de madurez de <strong>1 a 5</strong>:</p>
+        <table>
+          <thead>
+            <tr><th>% de Cumplimiento ("Sí")</th><th>Nivel</th><th>Estadio de Madurez</th><th>Lectura de Brecha</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0% – 20%</td><td><span class="badge n1">Nivel 1</span></td><td><strong>Inicial / Ad-hoc</strong></td><td>Brecha crítica: prácticas reactivas o informales sin estandarización.</td></tr>
+            <tr><td>&gt; 20% – 40%</td><td><span class="badge n2">Nivel 2</span></td><td><strong>Repetible / Básico</strong></td><td>Brecha alta: existen esfuerzos aislados pero falta cobertura y consistencia.</td></tr>
+            <tr><td>&gt; 40% – 60%</td><td><span class="badge n3">Nivel 3</span></td><td><strong>Definido / Estandarizado</strong></td><td>Brecha moderada: metodología y roles definidos, falta medición sistemática.</td></tr>
+            <tr><td>&gt; 60% – 80%</td><td><span class="badge n4">Nivel 4</span></td><td><strong>Gestionado / Medido</strong></td><td>Brecha baja: seguimiento con KRI/KPI y verificación de eficacia de controles.</td></tr>
+            <tr><td>&gt; 80% – 100%</td><td><span class="badge n5">Nivel 5</span></td><td><strong>Optimizado / Integrado</strong></td><td>Brecha mínima o nula: integración plena en estrategia y mejora continua.</td></tr>
+          </tbody>
+        </table>
+        <h3 style="margin-top:1.25rem;">Exportación a PDF y Respaldo</h3>
+        <ul>
+          <li>En <strong>Nivel, Brechas y PDF</strong>, haga clic en <strong>Descargar / Imprimir PDF</strong> y elija <em>"Guardar como PDF"</em> en el cuadro de impresión del navegador.</li>
+          <li>Toda pregunta marcada como <strong>No</strong> aparece listada en la tabla de brechas junto con la evidencia necesaria para cerrarla, y se exporta en el <strong>CSV</strong> y <strong>JSON</strong>.</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DIMENSIONS = [
+      {
+        id: "D1",
+        name: "Gobernanza, Política y Apetito",
+        questions: [
+          ["P01", "¿Existe una política formal de gestión de riesgos aprobada por la alta dirección y comunicada a la organización?", "Política aprobada, vigente y difundida."],
+          ["P02", "¿La alta dirección o el directorio asignan explícitamente recursos y patrocinan la gestión de riesgos?", "Actas de aprobación, presupuesto o mandato formal."],
+          ["P03", "¿Están definidos formalmente los roles, responsabilidades y autoridades (dueños de riesgo, áreas, auditoría)?", "Matriz RACI o descriptores de rol vigentes."],
+          ["P04", "¿Se encuentran establecidos y documentados los criterios de riesgo, apetito y tolerancia al riesgo?", "Umbrales o escalas de aceptación aprobadas."],
+          ["P05", "¿La gestión de riesgos está alineada con los objetivos estratégicos, planes de negocio o proyectos clave?", "Vinculación explícita entre riesgos y objetivos."],
+          ["P06", "¿Se promueve una cultura de reporte temprano de desvíos y riesgos sin represalias?", "Canales de reporte y prácticas de comunicación abiertas."]
+        ]
+      },
+      {
+        id: "D2",
+        name: "Marco de Referencia y Contexto",
+        questions: [
+          ["P07", "¿Se analiza periódicamente el contexto externo (regulatorio, mercado, entorno) y sus efectos en los objetivos?", "Análisis de contexto externo documentado y actualizado."],
+          ["P08", "¿Se analiza periódicamente el contexto interno (estructura, procesos, cultura, capacidades, sistemas)?", "Diagnóstico interno o análisis de capacidades."],
+          ["P09", "¿Se identifican las partes interesadas (stakeholders) y sus expectativas relevantes para la gestión de riesgos?", "Mapa de partes interesadas y requisitos."],
+          ["P10", "¿Existe una metodología y taxonomía común (ej. RBS o categorías de riesgo) para evaluar riesgos en distintas áreas?", "Guía metodológica y taxonomía estandarizada."],
+          ["P11", "¿El personal involucrado recibe capacitación periódica en identificación, evaluación y tratamiento de riesgos?", "Registros de capacitación o inducción."],
+          ["P12", "¿Se cuenta con un registro o repositorio centralizado y confiable para administrar los riesgos?", "Matriz o sistema centralizado con control de versiones."]
+        ]
+      },
+      {
+        id: "D3",
+        name: "Identificación y Análisis de Riesgos",
+        questions: [
+          ["P13", "¿Se aplican técnicas estructuradas para identificar riesgos (talleres, listas de verificación, análisis de procesos)?", "Registros de sesiones o metodologías aplicadas."],
+          ["P14", "¿Cada riesgo registrado especifica claramente evento, causas raíz y posibles consecuencias o impactos?", "Campos completos de causa, evento e impacto."],
+          ["P15", "¿Se evalúa cada riesgo aplicando escalas homogéneas de probabilidad e impacto?", "Calificación estandarizada de probabilidad e impacto."],
+          ["P16", "¿Se distingue explícitamente entre riesgo inherente (sin controles) y riesgo residual (con controles actuales)?", "Cálculo de riesgo inherente y residual."],
+          ["P17", "¿Se realizan análisis cuantitativos o modelados (económicos, cronograma, simulación) en los riesgos críticos?", "Modelos cuantitativos o estimaciones de impacto."],
+          ["P18", "¿Los riesgos se priorizan de forma objetiva para enfocar recursos en los de mayor criticidad?", "Ranking o mapa de calor con criterios de corte."]
+        ]
+      },
+      {
+        id: "D4",
+        name: "Evaluación, Tratamiento y Planes de Mitigación",
+        questions: [
+          ["P19", "¿Existen criterios claros para decidir si un riesgo se acepta, mitiga, transfiere (seguros/contratos) o evita?", "Reglas de decisión aplicadas en la evaluación."],
+          ["P20", "¿Los riesgos que superan el umbral tolerable cuentan con planes de mitigación con acciones concretas?", "Planes de acción definidos por riesgo crítico."],
+          ["P21", "¿Cada plan de mitigación tiene un responsable asignado y fechas comprometidas de ejecución?", "Responsables y cronogramas de mitigación."],
+          ["P22", "¿Se asignan recursos o presupuesto suficientes para ejecutar los planes de tratamiento aprobados?", "Presupuesto o recursos asignados al plan."],
+          ["P23", "¿Se verifica periódicamente el avance y cierre efectivo de los planes de mitigación?", "Seguimiento de avance y cierre con evidencia."],
+          ["P24", "¿Queda documentada la aceptación formal de los riesgos residuales que permanecen por encima del nivel ideal?", "Aprobación formal de riesgos residuales."]
+        ]
+      },
+      {
+        id: "D5",
+        name: "Eficacia de Controles y Auditoría",
+        questions: [
+          ["P25", "¿Existe un inventario actualizado de controles clave vinculado directamente a los riesgos que buscan mitigar?", "Matriz riesgo-control actualizada."],
+          ["P26", "¿Se evalúa si el diseño de cada control es adecuado para reducir la probabilidad o el impacto del riesgo?", "Evaluación de diseño de controles."],
+          ["P27", "¿Se mide periódicamente la eficacia operativa de los controles mediante pruebas o muestreos?", "Pruebas de eficacia o indicadores de control."],
+          ["P28", "¿Se conserva evidencia documental trazable y auditable que respalde la operación de los controles?", "Registros o evidencias auditables disponibles."],
+          ["P29", "¿Cuando falla un control o ocurre un incidente, se analiza la causa raíz y se corrige el control?", "Análisis de causa raíz y acciones correctivas."],
+          ["P30", "¿Auditoría interna u otra instancia independiente valida periódicamente la eficacia del sistema de riesgos y controles?", "Informes de auditoría o revisiones independientes."]
+        ]
+      },
+      {
+        id: "D6",
+        name: "Monitoreo, Reporte y Mejora Continua",
+        questions: [
+          ["P31", "¿Se utilizan indicadores clave de riesgo (KRI) o alertas tempranas para monitorear la exposición?", "KRI definidos con umbrales de alerta."],
+          ["P32", "¿Se elaboran reportes o tableros periódicos de riesgos para la dirección y comités relevantes?", "Reportes periódicos o dashboards de riesgos."],
+          ["P33", "¿Existen mecanismos claros para escalar rápidamente riesgos críticos o cambios bruscos de exposición?", "Protocolo de escalamiento de riesgos críticos."],
+          ["P34", "¿Se revisan los riesgos y planes ante cambios significativos en el contexto, proyectos o procesos?", "Revisiones extraordinarias ante cambios."],
+          ["P35", "¿Las lecciones aprendidas de incidentes o riesgos materializados se incorporan al proceso y a los controles?", "Actualización de registros por lecciones aprendidas."],
+          ["P36", "¿Se evalúa periódicamente la madurez y eficacia del marco de gestión de riesgos para impulsar mejoras?", "Mediciones periódicas de madurez y plan de mejora."]
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "iso31000_binary_maturity_v1";
+    let state = loadState();
+
+    function defaultState() {
+      const answers = {};
+      DIMENSIONS.forEach(d => d.questions.forEach(([code]) => {
+        answers[code] = null; // true = Sí, false = No, null = Sin responder
+      }));
+      return {
+        meta: { orgName: "", evalDate: new Date().toISOString().slice(0,10), evalOwner: "", targetLevel: 4 },
+        answers
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.answers || !parsed.meta) return defaultState();
+        return parsed;
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function saveMeta() {
+      state.meta.orgName = document.getElementById("orgName").value;
+      state.meta.evalDate = document.getElementById("evalDate").value;
+      state.meta.evalOwner = document.getElementById("evalOwner").value;
+      state.meta.targetLevel = Math.min(5, Math.max(1, parseFloat(document.getElementById("targetLevel").value) || 4));
+      saveState();
+    }
+
+    function loadMetaInputs() {
+      document.getElementById("orgName").value = state.meta.orgName || "";
+      document.getElementById("evalDate").value = state.meta.evalDate || new Date().toISOString().slice(0,10);
+      document.getElementById("evalOwner").value = state.meta.evalOwner || "";
+      document.getElementById("targetLevel").value = state.meta.targetLevel || 4;
+    }
+
+    // Convierte % de cumplimiento binario (0 a 100) en nivel de madurez 1 a 5
+    function pctToLevel(pct) {
+      if (pct <= 20) return 1;
+      if (pct <= 40) return 2;
+      if (pct <= 60) return 3;
+      if (pct <= 80) return 4;
+      return 5;
+    }
+
+    function levelName(lvl) {
+      const r = Math.round(lvl);
+      if (r <= 1) return "Nivel 1 · Inicial";
+      if (r === 2) return "Nivel 2 · Básico";
+      if (r === 3) return "Nivel 3 · Definido";
+      if (r === 4) return "Nivel 4 · Gestionado";
+      return "Nivel 5 · Optimizado";
+    }
+
+    function badgeClass(lvl) {
+      const r = Math.round(lvl);
+      if (r <= 1) return "n1";
+      if (r === 2) return "n2";
+      if (r === 3) return "n3";
+      if (r === 4) return "n4";
+      return "n5";
+    }
+
+    function computeStats() {
+      const target = state.meta.targetLevel || 4;
+      let totalYes = 0;
+      let totalNo = 0;
+      let totalUnanswered = 0;
+      let totalQuestions = 0;
+      const gaps = [];
+
+      const dimStats = DIMENSIONS.map(dim => {
+        const qCount = dim.questions.length;
+        totalQuestions += qCount;
+        let yesCount = 0;
+        let noCount = 0;
+        dim.questions.forEach(([code, text, ev]) => {
+          const val = state.answers[code];
+          if (val === true) {
+            yesCount++;
+            totalYes++;
+          } else if (val === false) {
+            noCount++;
+            totalNo++;
+            gaps.push({ code, dimId: dim.id, dimName: dim.name, text, ev, status: "No" });
+          } else {
+            totalUnanswered++;
+            gaps.push({ code, dimId: dim.id, dimName: dim.name, text, ev, status: "Sin responder" });
+          }
+        });
+        const pct = qCount > 0 ? (yesCount / qCount) * 100 : 0;
+        const level = pctToLevel(pct);
+        const gap = Math.max(0, target - level);
+        return { id: dim.id, name: dim.name, yesCount, noCount, qCount, pct, level, gap };
+      });
+
+      const globalPct = totalQuestions > 0 ? (totalYes / totalQuestions) * 100 : 0;
+      const avgLevel = dimStats.reduce((a, d) => a + d.level, 0) / dimStats.length;
+      const globalGap = Math.max(0, target - avgLevel);
+      const ctrlDim = dimStats.find(d => d.id === "D5");
+      const ctrlPct = ctrlDim ? ctrlDim.pct : 0;
+
+      return {
+        target,
+        dimStats,
+        totalYes,
+        totalNo,
+        totalUnanswered,
+        totalQuestions,
+        globalPct,
+        avgLevel,
+        globalGap,
+        ctrlPct,
+        gaps
+      };
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById("questionsContainer");
+      const st = computeStats();
+      container.innerHTML = "";
+
+      DIMENSIONS.forEach(dim => {
+        const ds = st.dimStats.find(x => x.id === dim.id);
+        const header = document.createElement("div");
+        header.className = "dim-header";
+        header.innerHTML = `
+          <span>${dim.id} · ${dim.name}</span>
+          <span style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+            <span class="badge">${ds.yesCount}/${ds.qCount} Sí (${ds.pct.toFixed(0)}%)</span>
+            <span class="badge ${badgeClass(ds.level)}">Nivel ${ds.level}</span>
+          </span>
+        `;
+        container.appendChild(header);
+
+        dim.questions.forEach(([code, text, ev]) => {
+          const val = state.answers[code];
+          const card = document.createElement("div");
+          card.className = "q-card";
+          card.innerHTML = `
+            <div class="q-left">
+              <div class="q-code">${code} · ${dim.name}</div>
+              <div class="q-text">${text}</div>
+              <div class="q-ev">Evidencia de validación: ${ev}</div>
+            </div>
+            <div class="bin-toggle">
+              <button type="button" class="bin-btn ${val === true ? "active-yes" : ""}" onclick="setAnswer('${code}', true)">Sí</button>
+              <button type="button" class="bin-btn ${val === false ? "active-no" : ""}" onclick="setAnswer('${code}', false)">No</button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      });
+    }
+
+    function setAnswer(code, boolVal) {
+      state.answers[code] = state.answers[code] === boolVal ? null : boolVal;
+      saveState();
+      renderQuestions();
+      renderResults();
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      if (btn) btn.classList.add("active");
+      if (id === "results") renderResults();
+      if (id === "eval") renderQuestions();
+    }
+
+    function renderResults() {
+      const st = computeStats();
+      document.getElementById("kpiLevel").textContent = st.avgLevel.toFixed(1);
+      document.getElementById("kpiStage").textContent = levelName(st.avgLevel);
+      document.getElementById("kpiPct").textContent = st.globalPct.toFixed(0) + "%";
+      document.getElementById("kpiYesCount").textContent = `${st.totalYes} / ${st.totalQuestions} respuestas Sí`;
+      document.getElementById("kpiGap").textContent = st.globalGap.toFixed(1);
+      document.getElementById("kpiTargetLbl").textContent = `Objetivo: ${st.target.toFixed(1)}`;
+      document.getElementById("kpiNoCount").textContent = st.totalNo + st.totalUnanswered;
+      document.getElementById("kpiCtrlPct").textContent = `Controles (D5): ${st.ctrlPct.toFixed(0)}% Sí`;
+
+      document.getElementById("printMeta").textContent =
+        `Organización: ${state.meta.orgName || "—"} | Evaluador: ${state.meta.evalOwner || "—"} | Fecha: ${state.meta.evalDate || "—"} | Nivel Objetivo: ${st.target.toFixed(1)}/5 | Nivel Obtenido: ${st.avgLevel.toFixed(1)}/5`;
+
+      document.querySelector("#dimTable tbody").innerHTML = st.dimStats.map(d => `
+        <tr>
+          <td><strong>${d.id}</strong> ${d.name}</td>
+          <td>${d.pct.toFixed(0)}% (${d.yesCount}/${d.qCount})</td>
+          <td><span class="badge ${badgeClass(d.level)}">Nivel ${d.level}</span></td>
+          <td style="font-weight:700;color:${d.gap > 1.5 ? "var(--danger)" : d.gap > 0 ? "var(--warn)" : "var(--ok)"};">${d.gap.toFixed(1)}</td>
+          <td style="min-width:85px;">
+            <div class="gap-bar-bg"><div class="gap-bar-fill" style="width:${d.pct}%"></div></div>
+          </td>
+        </tr>
+      `).join("");
+
+      const gapBody = document.querySelector("#gapTable tbody");
+      if (st.gaps.length === 0) {
+        gapBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--ok);font-weight:600;">No hay brechas abiertas: todas las preguntas fueron respondidas con "Sí".</td></tr>`;
+      } else {
+        gapBody.innerHTML = st.gaps.map(g => `
+          <tr>
+            <td><strong>${g.code}</strong></td>
+            <td>${g.dimId} · ${g.dimName}</td>
+            <td>${g.text}</td>
+            <td><span class="badge ${g.status === "No" ? "n1" : "n3"}">${g.status}</span></td>
+            <td style="color:var(--muted);">${g.ev}</td>
+          </tr>
+        `).join("");
+      }
+
+      drawRadar(st.dimStats, st.target);
+    }
+
+    function drawRadar(dimStats, target) {
+      const svg = document.getElementById("radarSvg");
+      const cx = 210, cy = 180, R = 120, n = dimStats.length;
+      const angle = i => (Math.PI * 2 * i) / n - Math.PI / 2;
+      const pt = (val, i) => [cx + (R * val / 5) * Math.cos(angle(i)), cy + (R * val / 5) * Math.sin(angle(i))];
+
+      let out = "";
+      for (let lvl = 1; lvl <= 5; lvl++) {
+        const pts = dimStats.map((_, i) => pt(lvl, i).join(",")).join(" ");
+        out += `<polygon points="${pts}" fill="none" stroke="#cbd5e1" stroke-width="1" />`;
+      }
+      dimStats.forEach((d, i) => {
+        const [x, y] = pt(5, i);
+        const [lx, ly] = pt(6.08, i);
+        out += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#cbd5e1" stroke-width="1" />`;
+        out += `<text x="${lx}" y="${ly}" font-size="11" font-weight="700" fill="#0f3d5e" text-anchor="middle" dominant-baseline="middle">${d.id} (N${d.level})</text>`;
+      });
+
+      const targetPts = dimStats.map((_, i) => pt(target, i).join(",")).join(" ");
+      out += `<polygon points="${targetPts}" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4" />`;
+
+      const actualPts = dimStats.map((d, i) => pt(d.level, i).join(",")).join(" ");
+      out += `<polygon points="${actualPts}" fill="rgba(13,148,136,0.28)" stroke="#0d9488" stroke-width="2.5" />`;
+      dimStats.forEach((d, i) => {
+        const [x, y] = pt(d.level, i);
+        out += `<circle cx="${x}" cy="${y}" r="4" fill="#0d9488" />`;
+      });
+
+      out += `<rect x="12" y="330" width="12" height="12" fill="rgba(13,148,136,0.4)" stroke="#0d9488" />
+              <text x="29" y="340" font-size="11" fill="#334155">Nivel Actual</text>
+              <line x1="98" y1="336" x2="118" y2="336" stroke="#d97706" stroke-width="2" stroke-dasharray="4,3" />
+              <text x="124" y="340" font-size="11" fill="#334155">Objetivo (${target.toFixed(1)})</text>`;
+      svg.innerHTML = out;
+    }
+
+    function exportPDF() {
+      renderResults();
+      window.print();
+    }
+
+    function exportCSV() {
+      const st = computeStats();
+      const rows = [["Codigo", "Dimension", "Pregunta", "Respuesta_Binaria", "Cumple_Si_1_No_0", "Pct_Dimension", "Nivel_Dimension", "Brecha_Dimension", "Evidencia_Requerida"]];
+      DIMENSIONS.forEach(d => {
+        const ds = st.dimStats.find(x => x.id === d.id);
+        d.questions.forEach(([code, text, ev]) => {
+          const val = state.answers[code];
+          const respLabel = val === true ? "Si" : val === false ? "No" : "Sin responder";
+          const binNum = val === true ? 1 : 0;
+          rows.push([
+            code,
+            `"${d.name}"`,
+            `"${text.replace(/"/g, '""')}"`,
+            respLabel,
+            binNum,
+            ds.pct.toFixed(1) + "%",
+            ds.level,
+            ds.gap.toFixed(1),
+            `"${ev.replace(/"/g, '""')}"`
+          ]);
+        });
+      });
+      const csv = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
+      downloadBlob(csv, "madurez_binaria_riesgos_iso31000.csv", "text/csv;charset=utf-8;");
+    }
+
+    function exportJSON() {
+      downloadBlob(JSON.stringify(state, null, 2), "madurez_binaria_riesgos_iso31000.json", "application/json");
+    }
+
+    function importJSON(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.answers && parsed.meta) {
+            state = parsed;
+            saveState();
+            loadMetaInputs();
+            renderQuestions();
+            renderResults();
+            alert("Datos importados correctamente.");
+          } else {
+            alert("El archivo JSON no tiene el formato esperado.");
+          }
+        } catch {
+          alert("Error al leer el archivo JSON.");
+        }
+      };
+      reader.readAsText(file);
+      evt.target.value = "";
+    }
+
+    function downloadBlob(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function resetAll() {
+      if (!confirm("¿Seguro que desea reiniciar todas las respuestas?")) return;
+      state = defaultState();
+      saveState();
+      loadMetaInputs();
+      renderQuestions();
+      renderResults();
+    }
+
+    loadMetaInputs();
+    renderQuestions();
+    renderResults();
+  </script>
+</body>
+</html>
